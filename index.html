@@ -1,0 +1,1242 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Dompetku" />
+  <meta name="theme-color" content="#F2F2F7" />
+  <title>Dompetku iOS - Catatan Keuangan</title>
+  <style>
+    :root {
+      --bg: #F2F2F7;
+      --card: #FFFFFF;
+      --text: #111827;
+      --muted: #6B7280;
+      --border: #E5E7EB;
+      --primary: #007AFF;
+      --green: #16A34A;
+      --green-bg: #DCFCE7;
+      --red: #DC2626;
+      --red-bg: #FEE2E2;
+      --blue-bg: #DBEAFE;
+      --orange: #EA580C;
+      --orange-bg: #FFEDD5;
+      --purple: #7C3AED;
+      --purple-bg: #EDE9FE;
+      --radius: 18px;
+      --shadow: 0 2px 12px rgba(0,0,0,0.05);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: calc(88px + var(--safe-bottom));
+    }
+
+    .app-container {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 14px 14px 20px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      padding: 4px 2px;
+    }
+    .header h1 {
+      font-size: 1.45rem;
+      font-weight: 700;
+      margin: 0;
+      letter-spacing: -0.02em;
+    }
+    .header .subtitle {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .badge-widget {
+      background: var(--blue-bg);
+      color: var(--primary);
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+    }
+
+    /* Card */
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+      margin-bottom: 12px;
+    }
+
+    /* Widget Box */
+    .widget-card {
+      background: linear-gradient(145deg, #007AFF 0%, #0051B3 100%);
+      color: #FFFFFF;
+      border-radius: 22px;
+      padding: 16px;
+      box-shadow: 0 8px 24px rgba(0, 122, 255, 0.25);
+      margin-bottom: 12px;
+    }
+    .widget-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+    .widget-label {
+      font-size: 0.78rem;
+      opacity: 0.9;
+      font-weight: 500;
+    }
+    .period-pills {
+      display: flex;
+      background: rgba(255,255,255,0.18);
+      border-radius: 999px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .period-pill {
+      border: none;
+      background: transparent;
+      color: rgba(255,255,255,0.85);
+      font-size: 0.68rem;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .period-pill.active {
+      background: #FFFFFF;
+      color: #0051B3;
+    }
+    .saldo-utama {
+      font-size: clamp(1.45rem, 6vw, 1.9rem);
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+      margin: 2px 0 12px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .widget-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .w-stat {
+      background: rgba(255,255,255,0.14);
+      border-radius: 14px;
+      padding: 10px;
+      min-width: 0;
+    }
+    .w-stat-label {
+      font-size: 0.68rem;
+      opacity: 0.85;
+      margin-bottom: 3px;
+    }
+    .w-stat-val {
+      font-size: clamp(0.85rem, 3.6vw, 1.05rem);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .quick-actions {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .q-btn {
+      border: none;
+      border-radius: 12px;
+      padding: 9px 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+    .q-in { background: #DCFCE7; color: #166534; }
+    .q-out { background: #FEE2E2; color: #991B1B; }
+    .q-move { background: #FFFFFF; color: #0051B3; }
+
+    /* Wallets Grid */
+    .wallets-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .wallet-card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 10px;
+      box-shadow: var(--shadow);
+      min-width: 0;
+    }
+    .wallet-name {
+      font-size: 0.72rem;
+      color: var(--muted);
+      font-weight: 600;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .wallet-bal {
+      font-size: clamp(0.75rem, 3vw, 0.92rem);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Section Header */
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .section-head h2 {
+      font-size: 1rem;
+      font-weight: 700;
+      margin: 0;
+    }
+    .link-btn {
+      background: none;
+      border: none;
+      color: var(--primary);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    /* Transaction list */
+    .tx-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid #F3F4F6;
+    }
+    .tx-item:last-child { border-bottom: none; padding-bottom: 2px; }
+    .tx-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .tx-icon.in { background: var(--green-bg); color: var(--green); }
+    .tx-icon.out { background: var(--red-bg); color: var(--red); }
+    .tx-icon.move { background: var(--blue-bg); color: var(--primary); }
+    .tx-info {
+      flex: 1;
+      min-width: 0;
+    }
+    .tx-title {
+      font-size: 0.9rem;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .tx-meta {
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .tx-amount {
+      font-size: 0.88rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      text-align: right;
+    }
+    .tx-amount.in { color: var(--green); }
+    .tx-amount.out { color: var(--red); }
+    .tx-amount.move { color: var(--primary); }
+    .tx-del {
+      background: none;
+      border: none;
+      color: #9CA3AF;
+      font-size: 0.95rem;
+      cursor: pointer;
+      padding: 4px;
+    }
+
+    /* Progress Bar (Anggaran) */
+    .budget-item {
+      margin-bottom: 14px;
+    }
+    .budget-item:last-child { margin-bottom: 0; }
+    .budget-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 6px;
+      gap: 8px;
+    }
+    .budget-title {
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+    .budget-vals {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+    }
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: #E5E7EB;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    /* Forms */
+    .form-group {
+      margin-bottom: 12px;
+    }
+    .form-group label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #374151;
+      margin-bottom: 5px;
+    }
+    .form-control {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid #D1D5DB;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      background: #FFFFFF;
+      color: var(--text);
+      outline: none;
+    }
+    .form-control:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(0,122,255,0.12);
+    }
+    .hint {
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    .preview-nominal {
+      font-size: 0.8rem;
+      color: var(--primary);
+      font-weight: 600;
+      margin-top: 4px;
+      font-variant-numeric: tabular-nums;
+    }
+    .btn {
+      width: 100%;
+      padding: 12px;
+      border-radius: 12px;
+      border: none;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-primary { background: var(--primary); color: #FFFFFF; }
+    .btn-secondary { background: #F3F4F6; color: #1F2937; }
+    .btn-danger { background: var(--red-bg); color: var(--red); }
+    .btn-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    /* Tabs */
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(255,255,255,0.92);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-top: 1px solid #E5E7EB;
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 6px calc(10px + var(--safe-bottom));
+      z-index: 40;
+    }
+    .nav-btn {
+      background: none;
+      border: none;
+      color: #6B7280;
+      font-size: 0.7rem;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+      padding: 4px 10px;
+      border-radius: 10px;
+    }
+    .nav-btn .ico { font-size: 1.15rem; line-height: 1; }
+    .nav-btn.active { color: var(--primary); }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.45);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-sheet {
+      background: #FFFFFF;
+      width: 100%;
+      max-width: 480px;
+      border-radius: 24px 24px 0 0;
+      padding: 18px 16px calc(22px + var(--safe-bottom));
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+    .modal-handle {
+      width: 40px;
+      height: 4px;
+      background: #D1D5DB;
+      border-radius: 999px;
+      margin: 0 auto 12px;
+    }
+    .type-switch {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: #F3F4F6;
+      padding: 4px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+    }
+    .type-btn {
+      border: none;
+      background: transparent;
+      padding: 8px 6px;
+      border-radius: 9px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #4B5563;
+      cursor: pointer;
+    }
+    .type-btn.active.in { background: #FFFFFF; color: var(--green); box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+    .type-btn.active.out { background: #FFFFFF; color: var(--red); box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+    .type-btn.active.move { background: #FFFFFF; color: var(--primary); box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+
+    /* Report Table */
+    table.report-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.78rem;
+    }
+    table.report-table th, table.report-table td {
+      padding: 8px 6px;
+      border-bottom: 1px solid #E5E7EB;
+      text-align: left;
+    }
+    table.report-table th {
+      background: #F9FAFB;
+      font-weight: 700;
+      color: #374151;
+    }
+    table.report-table td.num, table.report-table th.num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    /* Filter Chips */
+    .filter-row {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 8px;
+    }
+    .chip {
+      border: 1px solid #D1D5DB;
+      background: #FFFFFF;
+      color: #374151;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .chip.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #FFFFFF;
+    }
+
+    .print-only { display: none; }
+
+    /* Print A4 */
+    @media print {
+      body {
+        background: #FFFFFF;
+        padding: 0;
+        color: #000000;
+      }
+      .app-container {
+        max-width: 100%;
+        padding: 0;
+      }
+      .bottom-nav, .no-print, .badge-widget, .quick-actions, .tx-del {
+        display: none !important;
+      }
+      .tab-pane { display: none !important; }
+      #tab-laporan { display: block !important; }
+      .card {
+        box-shadow: none;
+        border: 1px solid #D1D5DB;
+        page-break-inside: avoid;
+      }
+      .print-only {
+        display: block;
+        margin-bottom: 14px;
+        border-bottom: 2px solid #111827;
+        padding-bottom: 8px;
+      }
+      .print-only h1 { margin: 0 0 4px; font-size: 18pt; }
+      .print-only p { margin: 0; font-size: 10pt; color: #374151; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Header -->
+    <div class="header no-print">
+      <div>
+        <h1>Dompetku</h1>
+        <div class="subtitle" id="todayDateLabel">Catatan Keuangan Pribadi</div>
+      </div>
+      <button class="badge-widget" onclick="openTxModal('out')">+ Catat Cepat</button>
+    </div>
+
+    <!-- TAB: BERANDA -->
+    <section id="tab-beranda" class="tab-pane active">
+      <!-- Widget Interaktif -->
+      <div class="widget-card">
+        <div class="widget-top">
+          <div class="widget-label">Saldo Saat Ini</div>
+          <div class="period-pills">
+            <button class="period-pill" data-period="harian" onclick="setPeriod('harian')">Hari</button>
+            <button class="period-pill" data-period="mingguan" onclick="setPeriod('mingguan')">Minggu</button>
+            <button class="period-pill active" data-period="bulanan" onclick="setPeriod('bulanan')">Bulan</button>
+            <button class="period-pill" data-period="tahunan" onclick="setPeriod('tahunan')">Tahun</button>
+          </div>
+        </div>
+        <div class="saldo-utama" id="wTotalSaldo">Rp 0</div>
+        <div class="widget-stats">
+          <div class="w-stat">
+            <div class="w-stat-label" id="wLabelIn">Pemasukan (Bulan)</div>
+            <div class="w-stat-val" id="wTotalIn">Rp 0</div>
+          </div>
+          <div class="w-stat">
+            <div class="w-stat-label" id="wLabelOut">Pengeluaran (Bulan)</div>
+            <div class="w-stat-val" id="wTotalOut">Rp 0</div>
+          </div>
+        </div>
+        <div class="quick-actions">
+          <button class="q-btn q-in" onclick="openTxModal('in')">+ Masuk</button>
+          <button class="q-btn q-out" onclick="openTxModal('out')">- Keluar</button>
+          <button class="q-btn q-move" onclick="openTxModal('move')">⇄ Pindah</button>
+        </div>
+      </div>
+
+      <!-- Saldo Dompet -->
+      <div class="wallets-grid">
+        <div class="wallet-card">
+          <div class="wallet-name">🏦 Bank</div>
+          <div class="wallet-bal" id="balBank">Rp 0</div>
+        </div>
+        <div class="wallet-card">
+          <div class="wallet-name">💵 Tunai</div>
+          <div class="wallet-bal" id="balTunai">Rp 0</div>
+        </div>
+        <div class="wallet-card">
+          <div class="wallet-name">🛍️ Shopeepay</div>
+          <div class="wallet-bal" id="balShopeepay">Rp 0</div>
+        </div>
+      </div>
+
+      <!-- Transaksi Terbaru -->
+      <div class="card">
+        <div class="section-head">
+          <h2>Transaksi Terbaru</h2>
+          <button class="link-btn" onclick="switchTab('transaksi')">Lihat Semua</button>
+        </div>
+        <div id="recentTxList"></div>
+      </div>
+    </section>
+
+    <!-- TAB: TRANSAKSI -->
+    <section id="tab-transaksi" class="tab-pane">
+      <div class="card">
+        <div class="section-head">
+          <h2>Semua Transaksi</h2>
+          <button class="link-btn" onclick="openTxModal('out')">+ Tambah</button>
+        </div>
+        <div class="filter-row" id="walletFilterRow">
+          <button class="chip active" data-wf="all" onclick="setWalletFilter('all')">Semua Dompet</button>
+          <button class="chip" data-wf="Bank" onclick="setWalletFilter('Bank')">Bank</button>
+          <button class="chip" data-wf="Tunai" onclick="setWalletFilter('Tunai')">Tunai</button>
+          <button class="chip" data-wf="Shopeepay" onclick="setWalletFilter('Shopeepay')">Shopeepay</button>
+        </div>
+        <div id="allTxList"></div>
+      </div>
+    </section>
+
+    <!-- TAB: ANGGARAN -->
+    <section id="tab-anggaran" class="tab-pane">
+      <div class="card">
+        <div class="section-head">
+          <h2>Progres Anggaran</h2>
+        </div>
+        <div class="budget-item">
+          <div class="budget-top">
+            <span class="budget-title">🎯 Target Utama</span>
+            <span class="budget-vals" id="bTargetText">Rp 0 / Rp 0</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="bTargetBar" style="width:0%; background: var(--primary);"></div>
+          </div>
+        </div>
+        <div class="budget-item">
+          <div class="budget-top">
+            <span class="budget-title">🛡️ Dana Darurat</span>
+            <span class="budget-vals" id="bDaruratText">Rp 0 / Rp 0</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="bDaruratBar" style="width:0%; background: var(--orange);"></div>
+          </div>
+        </div>
+        <div class="budget-item">
+          <div class="budget-top">
+            <span class="budget-title">💰 Tabungan</span>
+            <span class="budget-vals" id="bTabunganText">Rp 0 / Rp 0</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="bTabunganBar" style="width:0%; background: var(--green);"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-head">
+          <h2>Atur Nominal Anggaran</h2>
+        </div>
+        <div class="form-group">
+          <label>Target Utama (contoh: 2.000.000 atau 2jt)</label>
+          <input type="text" id="inTarget" class="form-control" placeholder="2.000.000" oninput="previewInput(this, 'prevTarget')" />
+          <div class="preview-nominal" id="prevTarget"></div>
+        </div>
+        <div class="form-group">
+          <label>Dana Darurat (Target)</label>
+          <input type="text" id="inDaruratTarget" class="form-control" placeholder="5.000.000" oninput="previewInput(this, 'prevDaruratT')" />
+          <div class="preview-nominal" id="prevDaruratT"></div>
+        </div>
+        <div class="form-group">
+          <label>Dana Darurat (Terkumpul)</label>
+          <input type="text" id="inDaruratNow" class="form-control" placeholder="1.000.000" oninput="previewInput(this, 'prevDaruratN')" />
+          <div class="preview-nominal" id="prevDaruratN"></div>
+        </div>
+        <div class="form-group">
+          <label>Tabungan (Target)</label>
+          <input type="text" id="inTabunganTarget" class="form-control" placeholder="3.000.000" oninput="previewInput(this, 'prevTabT')" />
+          <div class="preview-nominal" id="prevTabT"></div>
+        </div>
+        <div class="form-group">
+          <label>Tabungan (Terkumpul)</label>
+          <input type="text" id="inTabunganNow" class="form-control" placeholder="500.000" oninput="previewInput(this, 'prevTabN')" />
+          <div class="preview-nominal" id="prevTabN"></div>
+        </div>
+        <button class="btn btn-primary" onclick="saveBudgets()">Simpan Anggaran</button>
+      </div>
+    </section>
+
+    <!-- TAB: LAPORAN & EKSPOR -->
+    <section id="tab-laporan" class="tab-pane">
+      <div class="print-only">
+        <h1>Laporan Keuangan - Dompetku</h1>
+        <p id="printSubtitle">Periode: Bulan Ini</p>
+      </div>
+
+      <div class="card no-print">
+        <div class="section-head">
+          <h2>Ekspor & Backup Data</h2>
+        </div>
+        <div class="form-group">
+          <label>Periode Laporan</label>
+          <select id="reportPeriodSelect" class="form-control" onchange="setPeriod(this.value)">
+            <option value="harian">Harian (Hari Ini)</option>
+            <option value="mingguan">Mingguan (7 Hari Terakhir)</option>
+            <option value="bulanan" selected>Bulanan (Bulan Ini)</option>
+            <option value="tahunan">Tahunan (Tahun Ini)</option>
+          </select>
+        </div>
+        <button class="btn btn-primary" onclick="window.print()">🖨️ Cetak / Simpan PDF (Siap Cetak)</button>
+        <div class="btn-grid">
+          <button class="btn btn-secondary" onclick="exportCSV()">📊 Ekspor CSV</button>
+          <button class="btn btn-secondary" onclick="exportJSON()">💾 Backup JSON</button>
+        </div>
+        <div class="btn-grid">
+          <button class="btn btn-secondary" onclick="document.getElementById('importFile').click()">📥 Impor JSON</button>
+          <button class="btn btn-danger" onclick="resetAllData()">↺ Reset Data</button>
+        </div>
+        <input type="file" id="importFile" accept=".json" style="display:none" onchange="importJSON(event)" />
+      </div>
+
+      <div class="card">
+        <div class="section-head">
+          <h2 id="reportSummaryTitle">Ringkasan Laporan</h2>
+        </div>
+        <table class="report-table">
+          <tbody>
+            <tr><td>Saldo Bank</td><td class="num" id="repBank">Rp 0</td></tr>
+            <tr><td>Saldo Tunai</td><td class="num" id="repTunai">Rp 0</td></tr>
+            <tr><td>Saldo Shopeepay</td><td class="num" id="repShopeepay">Rp 0</td></tr>
+            <tr><td><strong>Total Saldo Saat Ini</strong></td><td class="num"><strong id="repTotalSaldo">Rp 0</strong></td></tr>
+            <tr><td>Pemasukan Periode</td><td class="num" style="color:var(--green)" id="repIn">Rp 0</td></tr>
+            <tr><td>Pengeluaran Periode</td><td class="num" style="color:var(--red)" id="repOut">Rp 0</td></tr>
+            <tr><td>Selisih Bersih</td><td class="num"><strong id="repNet">Rp 0</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <div class="section-head">
+          <h2>Rincian Transaksi</h2>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="report-table" id="reportTable">
+            <thead>
+              <tr>
+                <th>Tanggal</th>
+                <th>Keterangan</th>
+                <th>Dompet</th>
+                <th class="num">Nominal</th>
+              </tr>
+            </thead>
+            <tbody id="reportTxBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav no-print">
+    <button class="nav-btn active" data-tab="beranda" onclick="switchTab('beranda')">
+      <span class="ico">⊞</span>
+      <span>Beranda</span>
+    </button>
+    <button class="nav-btn" data-tab="transaksi" onclick="switchTab('transaksi')">
+      <span class="ico">≡</span>
+      <span>Transaksi</span>
+    </button>
+    <button class="nav-btn" data-tab="anggaran" onclick="switchTab('anggaran')">
+      <span class="ico">◎</span>
+      <span>Anggaran</span>
+    </button>
+    <button class="nav-btn" data-tab="laporan" onclick="switchTab('laporan')">
+      <span class="ico">📄</span>
+      <span>Laporan</span>
+    </button>
+  </nav>
+
+  <!-- Modal Tambah Transaksi -->
+  <div class="modal-backdrop" id="txModal" onclick="if(event.target===this) closeTxModal()">
+    <div class="modal-sheet">
+      <div class="modal-handle"></div>
+      <div class="section-head" style="margin-bottom:12px;">
+        <h2>Catat Transaksi Cepat</h2>
+        <button class="link-btn" onclick="closeTxModal()">Tutup</button>
+      </div>
+      <div class="type-switch">
+        <button class="type-btn in" data-type="in" onclick="setTxType('in')">Pemasukan</button>
+        <button class="type-btn out active" data-type="out" onclick="setTxType('out')">Pengeluaran</button>
+        <button class="type-btn move" data-type="move" onclick="setTxType('move')">Pindah Saldo</button>
+      </div>
+
+      <div class="form-group">
+        <label>Nominal</label>
+        <input type="text" id="txAmount" class="form-control" placeholder="Contoh: 2rb, 2.000, 2jt, 2.000.000" oninput="handleAmountInput(this)" />
+        <div class="preview-nominal" id="txAmountPreview">Rp 0</div>
+        <div class="hint">Bisa ketik <b>2rb</b> (2.000), <b>50k</b> (50.000), atau <b>2jt</b> (2.000.000).</div>
+      </div>
+
+      <div class="form-group" id="walletFromGroup">
+        <label id="walletFromLabel">Dompet</label>
+        <select id="txWalletFrom" class="form-control">
+          <option value="Bank">Bank</option>
+          <option value="Tunai">Tunai</option>
+          <option value="Shopeepay">Shopeepay</option>
+        </select>
+      </div>
+
+      <div class="form-group" id="walletToGroup" style="display:none;">
+        <label>Ke Dompet</label>
+        <select id="txWalletTo" class="form-control">
+          <option value="Tunai">Tunai</option>
+          <option value="Bank">Bank</option>
+          <option value="Shopeepay">Shopeepay</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Keterangan / Catatan</label>
+        <input type="text" id="txNote" class="form-control" placeholder="Contoh: Gaji, Makan siang, Top up..." />
+      </div>
+
+      <div class="form-group">
+        <label>Tanggal</label>
+        <input type="date" id="txDate" class="form-control" />
+      </div>
+
+      <button class="btn btn-primary" onclick="saveTx()">Simpan Transaksi</button>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'dompetku_ios_v2';
+    const nf = new Intl.NumberFormat('id-ID');
+
+    function formatRp(num) {
+      const sign = num < 0 ? '-' : '';
+      return sign + 'Rp ' + nf.format(Math.abs(Math.round(num)));
+    }
+
+    function parseNominal(raw) {
+      if (!raw) return 0;
+      let s = String(raw).trim().toLowerCase().replace(/rp/g, '').replace(/\s+/g, '');
+      let mult = 1;
+      if (s.endsWith('jt') || s.endsWith('juta')) {
+        mult = 1000000;
+        s = s.replace(/juta|jt/g, '');
+        s = s.replace(/\./g, '').replace(',', '.');
+      } else if (s.endsWith('rb') || s.endsWith('ribu') || s.endsWith('k')) {
+        mult = 1000;
+        s = s.replace(/ribu|rb|k/g, '');
+        s = s.replace(/\./g, '').replace(',', '.');
+      } else {
+        // format standar Indonesia: titik ribuan, koma desimal
+        s = s.replace(/\./g, '').replace(',', '.');
+      }
+      const val = parseFloat(s);
+      return isNaN(val) ? 0 : Math.round(val * mult);
+    }
+
+    function handleAmountInput(el) {
+      const v = el.value.trim();
+      const num = parseNominal(v);
+      document.getElementById('txAmountPreview').textContent = formatRp(num);
+      // Jika hanya angka/titik tanpa huruf rb/jt/k, auto format titik ribuan
+      if (/^[\d.]+$/.test(v) && v.length > 0) {
+        const clean = v.replace(/\./g, '');
+        if (clean) el.value = nf.format(parseInt(clean, 10));
+      }
+    }
+
+    function previewInput(el, targetId) {
+      const num = parseNominal(el.value);
+      document.getElementById(targetId).textContent = num > 0 ? formatRp(num) : '';
+    }
+
+    function todayISO() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function getDefaultState() {
+      const t = todayISO();
+      return {
+        period: 'bulanan',
+        walletFilter: 'all',
+        budgets: {
+          target: 2000000,
+          daruratTarget: 5000000,
+          daruratNow: 1000000,
+          tabunganTarget: 3000000,
+          tabunganNow: 500000
+        },
+        transactions: [
+          { id: 1, type: 'in', amount: 2000000, walletFrom: 'Bank', walletTo: '', note: 'Saldo Awal Bank', date: t },
+          { id: 2, type: 'in', amount: 300000, walletFrom: 'Tunai', walletTo: '', note: 'Saldo Awal Tunai', date: t },
+          { id: 3, type: 'in', amount: 200000, walletFrom: 'Shopeepay', walletTo: '', note: 'Saldo Awal Shopeepay', date: t }
+        ]
+      };
+    }
+
+    let state = loadState();
+    let currentTxType = 'out';
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) return JSON.parse(saved);
+      } catch (e) {}
+      return getDefaultState();
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function isInPeriod(dateStr, period) {
+      const d = new Date(dateStr + 'T00:00:00');
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      if (period === 'harian') {
+        return d.getTime() === today.getTime();
+      }
+      if (period === 'mingguan') {
+        const diff = (today - d) / (1000 * 60 * 60 * 24);
+        return diff >= 0 && diff < 7;
+      }
+      if (period === 'bulanan') {
+        return d.getFullYear() === today.getFullYear() && d.getMonth() === today.getMonth();
+      }
+      if (period === 'tahunan') {
+        return d.getFullYear() === today.getFullYear();
+      }
+      return true;
+    }
+
+    function periodLabel(p) {
+      return { harian: 'Hari', mingguan: 'Minggu', bulanan: 'Bulan', tahunan: 'Tahun' }[p] || 'Bulan';
+    }
+
+    function computeBalances() {
+      const bal = { Bank: 0, Tunai: 0, Shopeepay: 0 };
+      state.transactions.forEach(tx => {
+        if (tx.type === 'in') {
+          bal[tx.walletFrom] = (bal[tx.walletFrom] || 0) + tx.amount;
+        } else if (tx.type === 'out') {
+          bal[tx.walletFrom] = (bal[tx.walletFrom] || 0) - tx.amount;
+        } else if (tx.type === 'move') {
+          bal[tx.walletFrom] = (bal[tx.walletFrom] || 0) - tx.amount;
+          bal[tx.walletTo] = (bal[tx.walletTo] || 0) + tx.amount;
+        }
+      });
+      return bal;
+    }
+
+    function render() {
+      const bal = computeBalances();
+      const totalSaldo = bal.Bank + bal.Tunai + bal.Shopeepay;
+      const filteredPeriod = state.transactions.filter(tx => isInPeriod(tx.date, state.period));
+
+      let sumIn = 0, sumOut = 0;
+      filteredPeriod.forEach(tx => {
+        if (tx.type === 'in') sumIn += tx.amount;
+        if (tx.type === 'out') sumOut += tx.amount;
+      });
+
+      // Widget
+      document.getElementById('wTotalSaldo').textContent = formatRp(totalSaldo);
+      document.getElementById('wTotalIn').textContent = formatRp(sumIn);
+      document.getElementById('wTotalOut').textContent = formatRp(sumOut);
+      const pl = periodLabel(state.period);
+      document.getElementById('wLabelIn').textContent = `Pemasukan (${pl})`;
+      document.getElementById('wLabelOut').textContent = `Pengeluaran (${pl})`;
+
+      document.querySelectorAll('.period-pill').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.period === state.period);
+      });
+      document.getElementById('reportPeriodSelect').value = state.period;
+
+      // Wallets
+      document.getElementById('balBank').textContent = formatRp(bal.Bank);
+      document.getElementById('balTunai').textContent = formatRp(bal.Tunai);
+      document.getElementById('balShopeepay').textContent = formatRp(bal.Shopeepay);
+
+      // Lists
+      const sorted = [...state.transactions].sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
+      renderTxList('recentTxList', sorted.slice(0, 5), false);
+
+      const walletFiltered = state.walletFilter === 'all'
+        ? sorted
+        : sorted.filter(tx => tx.walletFrom === state.walletFilter || tx.walletTo === state.walletFilter);
+      renderTxList('allTxList', walletFiltered, true);
+
+      // Budgets
+      const b = state.budgets;
+      const setBar = (textId, barId, now, target) => {
+        const pct = target > 0 ? Math.min(100, Math.round((now / target) * 100)) : 0;
+        document.getElementById(textId).textContent = `${formatRp(now)} / ${formatRp(target)} (${pct}%)`;
+        document.getElementById(barId).style.width = `${pct}%`;
+      };
+      setBar('bTargetText', 'bTargetBar', totalSaldo, b.target);
+      setBar('bDaruratText', 'bDaruratBar', b.daruratNow, b.daruratTarget);
+      setBar('bTabunganText', 'bTabunganBar', b.tabunganNow, b.tabunganTarget);
+
+      document.getElementById('inTarget').value = nf.format(b.target);
+      document.getElementById('inDaruratTarget').value = nf.format(b.daruratTarget);
+      document.getElementById('inDaruratNow').value = nf.format(b.daruratNow);
+      document.getElementById('inTabunganTarget').value = nf.format(b.tabunganTarget);
+      document.getElementById('inTabunganNow').value = nf.format(b.tabunganNow);
+
+      // Report
+      document.getElementById('printSubtitle').textContent = `Periode: ${pl} Ini • Dicetak: ${new Date().toLocaleDateString('id-ID')}`;
+      document.getElementById('reportSummaryTitle').textContent = `Ringkasan Laporan (${pl})`;
+      document.getElementById('repBank').textContent = formatRp(bal.Bank);
+      document.getElementById('repTunai').textContent = formatRp(bal.Tunai);
+      document.getElementById('repShopeepay').textContent = formatRp(bal.Shopeepay);
+      document.getElementById('repTotalSaldo').textContent = formatRp(totalSaldo);
+      document.getElementById('repIn').textContent = formatRp(sumIn);
+      document.getElementById('repOut').textContent = formatRp(sumOut);
+      document.getElementById('repNet').textContent = formatRp(sumIn - sumOut);
+
+      const repBody = document.getElementById('reportTxBody');
+      const repSorted = [...filteredPeriod].sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
+      if (repSorted.length === 0) {
+        repBody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:#6B7280;padding:14px;">Belum ada transaksi pada periode ini.</td></tr>';
+      } else {
+        repBody.innerHTML = repSorted.map(tx => {
+          const dompet = tx.type === 'move' ? `${tx.walletFrom} → ${tx.walletTo}` : tx.walletFrom;
+          const sign = tx.type === 'in' ? '+' : (tx.type === 'out' ? '-' : '');
+          const color = tx.type === 'in' ? 'var(--green)' : (tx.type === 'out' ? 'var(--red)' : 'var(--primary)');
+          return `<tr>
+            <td>${tx.date}</td>
+            <td>${escapeHtml(tx.note)}</td>
+            <td>${dompet}</td>
+            <td class="num" style="color:${color};font-weight:700;">${sign}${formatRp(tx.amount)}</td>
+          </tr>`;
+        }).join('');
+      }
+    }
+
+    function renderTxList(elId, list, showDelete) {
+      const container = document.getElementById(elId);
+      if (list.length === 0) {
+        container.innerHTML = '<div style="text-align:center;color:#6B7280;padding:16px 0;font-size:0.86rem;">Belum ada transaksi.</div>';
+        return;
+      }
+      container.innerHTML = list.map(tx => {
+        const ico = tx.type === 'in' ? '↙' : (tx.type === 'out' ? '↗' : '⇄');
+        const sign = tx.type === 'in' ? '+' : (tx.type === 'out' ? '-' : '');
+        const metaWallet = tx.type === 'move' ? `${tx.walletFrom} → ${tx.walletTo}` : tx.walletFrom;
+        return `<div class="tx-item">
+          <div class="tx-icon ${tx.type}">${ico}</div>
+          <div class="tx-info">
+            <div class="tx-title">${escapeHtml(tx.note)}</div>
+            <div class="tx-meta">${metaWallet} • ${tx.date}</div>
+          </div>
+          <div class="tx-amount ${tx.type}">${sign}${formatRp(tx.amount)}</div>
+          ${showDelete ? `<button class="tx-del" onclick="deleteTx(${tx.id})" title="Hapus">✕</button>` : ''}
+        </div>`;
+      }).join('');
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+      document.getElementById('tab-' + tab).classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function setPeriod(p) {
+      state.period = p;
+      saveState();
+      render();
+    }
+
+    function setWalletFilter(wf) {
+      state.walletFilter = wf;
+      document.querySelectorAll('#walletFilterRow .chip').forEach(c => c.classList.toggle('active', c.dataset.wf === wf));
+      render();
+    }
+
+    function openTxModal(type) {
+      setTxType(type);
+      document.getElementById('txAmount').value = '';
+      document.getElementById('txAmountPreview').textContent = 'Rp 0';
+      document.getElementById('txNote').value = '';
+      document.getElementById('txDate').value = todayISO();
+      document.getElementById('txModal').classList.add('open');
+      setTimeout(() => document.getElementById('txAmount').focus(), 120);
+    }
+
+    function closeTxModal() {
+      document.getElementById('txModal').classList.remove('open');
+    }
+
+    function setTxType(type) {
+      currentTxType = type;
+      document.querySelectorAll('.type-btn').forEach(b => b.classList.toggle('active', b.dataset.type === type));
+      const isMove = type === 'move';
+      document.getElementById('walletToGroup').style.display = isMove ? 'block' : 'none';
+      document.getElementById('walletFromLabel').textContent = isMove ? 'Dari Dompet' : 'Dompet';
+    }
+
+    function saveTx() {
+      const amount = parseNominal(document.getElementById('txAmount').value);
+      if (amount <= 0) {
+        alert('Masukkan nominal yang valid (contoh: 2rb, 2.000, atau 2jt).');
+        return;
+      }
+      const walletFrom = document.getElementById('txWalletFrom').value;
+      const walletTo = currentTxType === 'move' ? document.getElementById('txWalletTo').value : '';
+      if (currentTxType === 'move' && walletFrom === walletTo) {
+        alert('Dompet asal dan tujuan tidak boleh sama.');
+        return;
+      }
+      const note = document.getElementById('txNote').value.trim() ||
+        (currentTxType === 'in' ? 'Pemasukan' : currentTxType === 'out' ? 'Pengeluaran' : 'Pindah Saldo');
+      const date = document.getElementById('txDate').value || todayISO();
+
+      state.transactions.push({
+        id: Date.now(),
+        type: currentTxType,
+        amount,
+        walletFrom,
+        walletTo,
+        note,
+        date
+      });
+      saveState();
+      closeTxModal();
+      render();
+    }
+
+    function deleteTx(id) {
+      if (!confirm('Hapus transaksi ini?')) return;
+      state.transactions = state.transactions.filter(tx => tx.id !== id);
+      saveState();
+      render();
+    }
+
+    function saveBudgets() {
+      state.budgets.target = parseNominal(document.getElementById('inTarget').value);
+      state.budgets.daruratTarget = parseNominal(document.getElementById('inDaruratTarget').value);
+      state.budgets.daruratNow = parseNominal(document.getElementById('inDaruratNow').value);
+      state.budgets.tabunganTarget = parseNominal(document.getElementById('inTabunganTarget').value);
+      state.budgets.tabunganNow = parseNominal(document.getElementById('inTabunganNow').value);
+      saveState();
+      render();
+      alert('Anggaran berhasil disimpan.');
+    }
+
+    function exportCSV() {
+      const rows = [['Tanggal', 'Jenis', 'Dari', 'Ke', 'Keterangan', 'Nominal']];
+      state.transactions.forEach(tx => {
+        rows.push([tx.date, tx.type, tx.walletFrom, tx.walletTo, `"${tx.note.replace(/"/g, '""')}"`, tx.amount]);
+      });
+      const csv = rows.map(r => r.join(',')).join('\n');
+      downloadFile(csv, `laporan-dompetku-${todayISO()}.csv`, 'text/csv;charset=utf-8;');
+    }
+
+    function exportJSON() {
+      downloadFile(JSON.stringify(state, null, 2), `backup-dompetku-${todayISO()}.json`, 'application/json');
+    }
+
+    function importJSON(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (parsed && Array.isArray(parsed.transactions)) {
+            state = parsed;
+            saveState();
+            render();
+            alert('Backup berhasil diimpor.');
+          } else {
+            alert('Format file JSON tidak sesuai.');
+          }
+        } catch (err) {
+          alert('Gagal membaca file JSON.');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    }
+
+    function downloadFile(content, filename, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function resetAllData() {
+      if (!confirm('Reset semua data ke pengaturan awal?')) return;
+      state = getDefaultState();
+      saveState();
+      render();
+    }
+
+    // Init
+    document.getElementById('todayDateLabel').textContent = new Date().toLocaleDateString('id-ID', {
+      weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+    });
+    render();
+  </script>
+</body>
+</html>
